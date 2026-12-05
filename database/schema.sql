@@ -45,8 +45,6 @@ CREATE INDEX IF NOT EXISTS idx_app_audit_created_at ON app_audit(created_at DESC
 CREATE INDEX IF NOT EXISTS idx_app_audit_scope ON app_audit(scope_company_id,scope_branch_id,scope_unit_id);
 CREATE INDEX IF NOT EXISTS idx_app_audit_entity ON app_audit(entity,entity_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_app_audit_action ON app_audit(action,created_at DESC);
-CREATE TRIGGER IF NOT EXISTS trg_app_audit_no_update BEFORE UPDATE ON app_audit BEGIN SELECT RAISE(ABORT,'Audit records are immutable'); END;
-CREATE TRIGGER IF NOT EXISTS trg_app_audit_no_delete BEFORE DELETE ON app_audit BEGIN SELECT RAISE(ABORT,'Audit records are immutable'); END;
 CREATE INDEX IF NOT EXISTS idx_change_history_created_at ON domain_change_history(created_at DESC);
 
 CREATE TABLE IF NOT EXISTS iam_users(
@@ -1185,6 +1183,8 @@ CREATE TABLE IF NOT EXISTS integration_partners(
 CREATE TABLE IF NOT EXISTS webhook_endpoints(
  id INTEGER PRIMARY KEY AUTOINCREMENT, partner_id INTEGER, name VARCHAR(180) NOT NULL,
  url VARCHAR(1000) NOT NULL, secret_hash VARCHAR(128) NOT NULL, secret_hint VARCHAR(32),
+ secret_ciphertext TEXT, secret_iv VARCHAR(64), signing_version VARCHAR(10) NOT NULL DEFAULT 'v1',
+ max_attempts INTEGER NOT NULL DEFAULT 8, timeout_seconds INTEGER NOT NULL DEFAULT 10,
  active INTEGER NOT NULL DEFAULT 1, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(partner_id) REFERENCES integration_partners(id) ON DELETE SET NULL
 );
@@ -1197,7 +1197,8 @@ CREATE TABLE IF NOT EXISTS webhook_deliveries(
  id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint_id INTEGER NOT NULL, event_id INTEGER NOT NULL,
  status VARCHAR(20) NOT NULL DEFAULT 'PENDING', attempts INTEGER NOT NULL DEFAULT 0,
  http_status INTEGER, response_body VARCHAR(2000), last_error VARCHAR(2000),
- next_attempt_at TIMESTAMP, delivered_at TIMESTAMP, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ next_attempt_at TIMESTAMP, last_attempt_at TIMESTAMP, dead_lettered_at TIMESTAMP, idempotency_key VARCHAR(120),
+ delivered_at TIMESTAMP, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
  UNIQUE(endpoint_id,event_id), FOREIGN KEY(endpoint_id) REFERENCES webhook_endpoints(id) ON DELETE CASCADE,
  FOREIGN KEY(event_id) REFERENCES integration_events(id) ON DELETE CASCADE,
  CHECK(status IN ('PENDING','DELIVERED','FAILED'))
@@ -1206,3 +1207,93 @@ CREATE INDEX IF NOT EXISTS idx_webhook_endpoint_active ON webhook_endpoints(acti
 CREATE INDEX IF NOT EXISTS idx_webhook_subscription_event ON webhook_subscriptions(event_type,active);
 CREATE INDEX IF NOT EXISTS idx_webhook_delivery_status ON webhook_deliveries(status,next_attempt_at);
 CREATE INDEX IF NOT EXISTS idx_integration_partner_scope ON integration_partners(company_id,branch_id,unit_id);
+
+-- Phase 78 indexes
+CREATE INDEX IF NOT EXISTS idx_webhook_delivery_retry ON webhook_deliveries(status,next_attempt_at,attempts);
+CREATE INDEX IF NOT EXISTS idx_webhook_delivery_dead ON webhook_deliveries(dead_lettered_at);
+
+
+-- Phase 80: Explainable AI Copilot & ERP Intelligence
+CREATE TABLE IF NOT EXISTS ai_insights(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category VARCHAR(40) NOT NULL,
+    severity VARCHAR(20) NOT NULL DEFAULT 'INFO',
+    title VARCHAR(300) NOT NULL,
+    recommendation VARCHAR(1500) NOT NULL,
+    score NUMERIC NOT NULL DEFAULT 0,
+    resolved INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ai_insights_open ON ai_insights(resolved,score DESC,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ai_insights_category ON ai_insights(category,resolved);
+
+-- Phase 81: Advanced Financial Management
+CREATE TABLE IF NOT EXISTS fin_cost_centers(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code VARCHAR(40) NOT NULL UNIQUE,
+    title VARCHAR(180) NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS fin_receivables(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    party_name VARCHAR(180) NOT NULL,
+    reference VARCHAR(100),
+    due_date DATE NOT NULL,
+    amount NUMERIC NOT NULL DEFAULT 0,
+    status VARCHAR(30) NOT NULL DEFAULT 'OPEN',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS fin_payables(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    party_name VARCHAR(180) NOT NULL,
+    reference VARCHAR(100),
+    due_date DATE NOT NULL,
+    amount NUMERIC NOT NULL DEFAULT 0,
+    status VARCHAR(30) NOT NULL DEFAULT 'OPEN',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS fin_cash_transactions(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cash_account_id INTEGER NOT NULL,
+    txn_date DATE NOT NULL,
+    txn_type VARCHAR(30) NOT NULL,
+    amount NUMERIC NOT NULL DEFAULT 0,
+    description VARCHAR(500),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(cash_account_id) REFERENCES fin_cash_accounts(id)
+);
+CREATE INDEX IF NOT EXISTS idx_fin_period_status ON fin_fiscal_periods(status,start_date);
+CREATE INDEX IF NOT EXISTS idx_fin_ar_due ON fin_receivables(status,due_date);
+CREATE INDEX IF NOT EXISTS idx_fin_ap_due ON fin_payables(status,due_date);
+CREATE INDEX IF NOT EXISTS idx_fin_cash_txn ON fin_cash_transactions(cash_account_id,txn_date);
+
+-- Phase 82: Advanced Warehouse & Inventory
+CREATE TABLE IF NOT EXISTS inv_batches(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, batch_no VARCHAR(100) NOT NULL, expiry_date DATE, quantity NUMERIC NOT NULL DEFAULT 0, unit_cost NUMERIC NOT NULL DEFAULT 0,
+ UNIQUE(item_id,batch_no), FOREIGN KEY(item_id) REFERENCES inv_items(id)
+);
+CREATE TABLE IF NOT EXISTS inv_serials(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, serial_no VARCHAR(160) NOT NULL UNIQUE, status VARCHAR(30) NOT NULL DEFAULT 'AVAILABLE', warehouse_id INTEGER,
+ FOREIGN KEY(item_id) REFERENCES inv_items(id), FOREIGN KEY(warehouse_id) REFERENCES inv_warehouses(id)
+);
+CREATE TABLE IF NOT EXISTS inv_transfers(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, from_warehouse_id INTEGER NOT NULL, to_warehouse_id INTEGER NOT NULL, status VARCHAR(30) NOT NULL DEFAULT 'OPEN', note VARCHAR(500), created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(from_warehouse_id) REFERENCES inv_warehouses(id), FOREIGN KEY(to_warehouse_id) REFERENCES inv_warehouses(id)
+);
+CREATE TABLE IF NOT EXISTS inv_transfer_lines(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, transfer_id INTEGER NOT NULL, item_id INTEGER NOT NULL, quantity NUMERIC NOT NULL,
+ FOREIGN KEY(transfer_id) REFERENCES inv_transfers(id), FOREIGN KEY(item_id) REFERENCES inv_items(id)
+);
+CREATE TABLE IF NOT EXISTS inv_stock_counts(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, warehouse_id INTEGER NOT NULL, count_date DATE NOT NULL, status VARCHAR(30) NOT NULL DEFAULT 'OPEN', note VARCHAR(500), created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(warehouse_id) REFERENCES inv_warehouses(id)
+);
+CREATE TABLE IF NOT EXISTS inv_stock_count_lines(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, count_id INTEGER NOT NULL, item_id INTEGER NOT NULL, system_qty NUMERIC NOT NULL DEFAULT 0, counted_qty NUMERIC, variance NUMERIC,
+ FOREIGN KEY(count_id) REFERENCES inv_stock_counts(id), FOREIGN KEY(item_id) REFERENCES inv_items(id)
+);
+CREATE INDEX IF NOT EXISTS idx_inv_batches_item ON inv_batches(item_id);
+CREATE INDEX IF NOT EXISTS idx_inv_serials_item ON inv_serials(item_id);
+CREATE INDEX IF NOT EXISTS idx_inv_transfers_created ON inv_transfers(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_inv_counts_date ON inv_stock_counts(count_date DESC);

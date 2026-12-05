@@ -1,3 +1,4 @@
+E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\ai\AiCopilotRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\api\ApiGateway.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\api\ApiKeyRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\AshkanIndustrialApp.java
@@ -13,9 +14,11 @@ E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\event\
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\event\DomainEventBus.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\event\IntegrationHub.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\event\IntegrationRepository.java
+E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\finance\FinanceAdvancedRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\finance\FinanceRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\history\ChangeHistory.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\hr\HrRepository.java
+E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\inventory\InventoryAdvancedRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\inventory\InventoryRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\Launcher.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\maintenance\MaintenanceIntegrationRepository.java
@@ -46,6 +49,7 @@ E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\securi
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\security\SecurityRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\settings\MdmRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\settings\SettingsRepository.java
+E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\supply\SupplyChainRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\ui\ThemeManager.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\ui\Toast.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\webhook\SecretVault.java

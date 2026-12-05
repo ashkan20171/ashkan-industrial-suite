@@ -171,6 +171,10 @@ public final class Database {
             statement.execute("CREATE TABLE IF NOT EXISTS api_keys(id INTEGER PRIMARY KEY AUTOINCREMENT,name VARCHAR(160) NOT NULL,key_prefix VARCHAR(32) NOT NULL UNIQUE,key_hash VARCHAR(128) NOT NULL UNIQUE,user_id INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1,last_used_at TIMESTAMP,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(user_id) REFERENCES iam_users(id))");
             statement.execute("CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id,active)");
             statement.execute("CREATE INDEX IF NOT EXISTS idx_api_keys_active ON api_keys(active,last_used_at)");
+            // Phase 80: AI Copilot & Explainable ERP Intelligence
+            statement.execute("CREATE TABLE IF NOT EXISTS ai_insights(id INTEGER PRIMARY KEY AUTOINCREMENT,category VARCHAR(40) NOT NULL,severity VARCHAR(20) NOT NULL DEFAULT 'INFO',title VARCHAR(300) NOT NULL,recommendation VARCHAR(1500) NOT NULL,score NUMERIC NOT NULL DEFAULT 0,resolved INTEGER NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+            statement.execute("CREATE INDEX IF NOT EXISTS idx_ai_insights_open ON ai_insights(resolved,score DESC,created_at DESC)");
+            statement.execute("CREATE INDEX IF NOT EXISTS idx_ai_insights_category ON ai_insights(category,resolved)");
             // Phase 77: Enterprise Webhooks, Subscriptions & Integration Partners
             // Legacy compatibility: some installations may contain these tables without
             // the conventional integer id column. SQLite CREATE TABLE IF NOT EXISTS
@@ -201,6 +205,15 @@ public final class Database {
             statement.execute("CREATE INDEX IF NOT EXISTS idx_webhook_delivery_retry ON webhook_deliveries(status,next_attempt_at,attempts)");
             statement.execute("CREATE INDEX IF NOT EXISTS idx_webhook_delivery_dead ON webhook_deliveries(dead_lettered_at)");
 
+            // Phase 79: Advanced Supply Chain Planning & Demand Forecasting
+            statement.execute("CREATE TABLE IF NOT EXISTS scm_demand_forecasts(id INTEGER PRIMARY KEY AUTOINCREMENT,item_id INTEGER NOT NULL,period_start DATE NOT NULL,forecast_qty NUMERIC NOT NULL DEFAULT 0,source VARCHAR(40) NOT NULL DEFAULT 'MANUAL',confidence NUMERIC NOT NULL DEFAULT 1,company_id INTEGER,branch_id INTEGER,unit_id INTEGER,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+            statement.execute("CREATE TABLE IF NOT EXISTS scm_reorder_policies(id INTEGER PRIMARY KEY AUTOINCREMENT,item_id INTEGER NOT NULL,warehouse_id INTEGER,safety_stock NUMERIC NOT NULL DEFAULT 0,reorder_point NUMERIC NOT NULL DEFAULT 0,reorder_qty NUMERIC NOT NULL DEFAULT 1,lead_time_days INTEGER NOT NULL DEFAULT 0,active INTEGER NOT NULL DEFAULT 1,company_id INTEGER,branch_id INTEGER,unit_id INTEGER,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(item_id,warehouse_id,company_id))");
+            statement.execute("CREATE TABLE IF NOT EXISTS scm_supply_plans(id INTEGER PRIMARY KEY AUTOINCREMENT,plan_no VARCHAR(80) NOT NULL UNIQUE,start_date DATE NOT NULL,end_date DATE NOT NULL,status VARCHAR(30) NOT NULL DEFAULT 'GENERATED',generated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,total_demand NUMERIC NOT NULL DEFAULT 0,total_planned NUMERIC NOT NULL DEFAULT 0,company_id INTEGER,branch_id INTEGER,unit_id INTEGER)");
+            statement.execute("CREATE TABLE IF NOT EXISTS scm_supply_plan_lines(id INTEGER PRIMARY KEY AUTOINCREMENT,plan_id INTEGER NOT NULL,item_id INTEGER NOT NULL,warehouse_id INTEGER,demand_qty NUMERIC NOT NULL DEFAULT 0,on_hand_qty NUMERIC NOT NULL DEFAULT 0,projected_qty NUMERIC NOT NULL DEFAULT 0,planned_qty NUMERIC NOT NULL DEFAULT 0,action VARCHAR(30) NOT NULL,reason VARCHAR(500),company_id INTEGER,branch_id INTEGER,unit_id INTEGER,FOREIGN KEY(plan_id) REFERENCES scm_supply_plans(id) ON DELETE CASCADE)");
+            statement.execute("CREATE INDEX IF NOT EXISTS idx_scm_forecast_item_period ON scm_demand_forecasts(item_id,period_start)");
+            statement.execute("CREATE INDEX IF NOT EXISTS idx_scm_policy_item ON scm_reorder_policies(item_id,active)");
+            statement.execute("CREATE INDEX IF NOT EXISTS idx_scm_plan_scope ON scm_supply_plans(company_id,branch_id,unit_id,status)");
+            statement.execute("CREATE INDEX IF NOT EXISTS idx_scm_plan_line_plan ON scm_supply_plan_lines(plan_id,planned_qty DESC)");
             // Finish the schema after all compatibility migrations are in place.
             // This prevents CREATE INDEX statements from failing on legacy tables.
             for (String query : schemaStatements) {

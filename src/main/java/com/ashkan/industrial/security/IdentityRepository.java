@@ -34,6 +34,10 @@ public final class IdentityRepository {
                 insertPermission(c, "FINANCE_MANAGE", "ثبت و مدیریت عملیات حسابداری");
                 insertPermission(c, "INVENTORY_VIEW", "مشاهده انبار و موجودی");
                 insertPermission(c, "INVENTORY_MANAGE", "ثبت و مدیریت عملیات انبار");
+                insertPermission(c, "INVENTORY_BATCH_MANAGE", "مدیریت Batch و Serial کالاها");
+                insertPermission(c, "INVENTORY_TRANSFER", "انتقال بین انبارها");
+                insertPermission(c, "INVENTORY_COUNT", "مدیریت انبارگردانی");
+                insertPermission(c, "INVENTORY_VALUATION", "گزارش ارزش‌گذاری موجودی");
                 insertPermission(c, "PROCUREMENT_VIEW", "مشاهده خرید و تدارکات");
                 insertPermission(c, "PROCUREMENT_MANAGE", "ثبت و مدیریت عملیات خرید");
                 insertPermission(c, "SALES_VIEW", "مشاهده فروش و سفارشات");
@@ -80,6 +84,17 @@ public final class IdentityRepository {
                 insertPermission(c, "WEBHOOK_PARTNER_MANAGE", "مدیریت Integration Partnerها");
                 insertPermission(c, "WEBHOOK_SECRET_ROTATE", "تعویض Secret و سیاست امضای Webhook");
                 insertPermission(c, "WEBHOOK_DEADLETTER", "مدیریت Dead Letter Deliveryها");
+                insertPermission(c, "SCM_VIEW", "مشاهده برنامه‌ریزی زنجیره تأمین");
+                insertPermission(c, "SCM_MANAGE", "مدیریت Forecast و سیاست‌های تأمین");
+                insertPermission(c, "SCM_RUN", "اجرای Supply Planning و MRP");
+                insertPermission(c, "AI_VIEW", "مشاهده AI Copilot و تحلیل‌های هوشمند");
+                insertPermission(c, "AI_ANALYZE", "اجرای تحلیل و تشخیص ناهنجاری‌های ERP");
+                insertPermission(c, "AI_MANAGE", "مدیریت یافته‌ها و پیشنهادهای AI");
+                insertPermission(c, "FINANCE_PERIOD_MANAGE", "مدیریت دوره‌های مالی");
+                insertPermission(c, "FINANCE_ARAP_MANAGE", "مدیریت دریافتنی و پرداختنی");
+                insertPermission(c, "FINANCE_CASH_MANAGE", "مدیریت نقد و بانک");
+                insertPermission(c, "FINANCE_REPORT_VIEW", "گزارش‌های مالی پیشرفته");
+                insertPermission(c, "FINANCE_CLOSE", "بستن دوره مالی");
                 insertPermission(c, "SEARCH_VIEW", "جستجوی یکپارچه ERP");
                 insertPermission(c, "SETTINGS_VIEW", "مشاهده تنظیمات سازمان");
                 insertPermission(c, "SETTINGS_MANAGE", "مدیریت تنظیمات سازمان");

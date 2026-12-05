@@ -155,4 +155,39 @@ New webhook secrets are encrypted locally and are never stored only as a one-way
 ```bash
 mvn clean javafx:run
 ```
-"# ashkan-industrial-suite" 
+
+
+## Phase 79 — Advanced Supply Chain Planning & Demand Forecasting
+Version `2.50.0` adds a dedicated supply-chain planning layer with demand forecasts, reorder policies, safety stock, lead-time configuration and repeatable supply-planning snapshots. The planner compares forecast demand against current inventory and creates explainable replenishment recommendations.
+
+### Phase 79 capabilities
+- Demand Forecast registry with confidence and source
+- Reorder Point / Safety Stock policies
+- Reorder quantity and supplier lead-time inputs
+- Supply Planning runs with plan snapshots
+- Explainable `REPLENISH` vs `OK` recommendations
+- Inventory-aware planning using current stock balances
+- Company / Branch / Unit scope enforcement
+- Dedicated `SCM_VIEW`, `SCM_MANAGE`, `SCM_RUN` permissions
+
+
+## Phase 80 — AI Copilot & Explainable ERP Intelligence
+Version `2.52.0` introduces a local, explainable AI-style intelligence layer across the ERP. The Copilot analyzes accounting, inventory, procurement, sales and production data, produces scored findings and recommendations, and provides a natural-language query surface.
+
+### AI capabilities
+- Inventory critical-stock detection
+- Accounting journal imbalance detection
+- Production overdue-order detection
+- Sales concentration risk detection
+- Open procurement exposure detection
+- Severity and confidence-like scoring
+- Explainable recommendations tied to ERP actions
+- Natural-language Copilot queries in Persian/English keywords
+- Finding lifecycle with resolve workflow
+- No external data transmission required for the local intelligence engine
+
+The architecture is intentionally provider-neutral so a future enterprise deployment can connect an approved LLM/AI provider without coupling the core ERP to a single vendor.
+
+## Phase 82 — Advanced Financial Management
+
+Version `2.52.0` expands the accounting foundation with fiscal period control, period closing, cash & bank management, Accounts Receivable, Accounts Payable, cost centers and an extensible financial operations workspace. The ERP now has a stronger financial backbone alongside inventory, procurement, sales, manufacturing/MRP, HR, CRM, quality, maintenance, projects, security, integrations and the local AI Copilot.

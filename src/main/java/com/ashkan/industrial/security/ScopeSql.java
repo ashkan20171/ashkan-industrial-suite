@@ -21,7 +21,7 @@ public final class ScopeSql {
         "quality_inspections","quality_nonconformances","quality_ncr","quality_quarantine","quality_capa",
         "projects","project_tasks","project_financials","project_milestones","project_expenses","project_contracts",
         "wf_requests","wf_actions",
-        "doc_documents","doc_versions"
+        "doc_documents","doc_versions","scm_demand_forecasts","scm_reorder_policies","scm_supply_plans","scm_supply_plan_lines"
     );
     private static final Pattern FROM = Pattern.compile("\\bfrom\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s+(?:as\\s+)?([A-Za-z_][A-Za-z0-9_]*))?", Pattern.CASE_INSENSITIVE);
     private static final Pattern UPDATE = Pattern.compile("\\bupdate\\s+([A-Za-z_][A-Za-z0-9_]*)", Pattern.CASE_INSENSITIVE);

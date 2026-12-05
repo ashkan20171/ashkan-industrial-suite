@@ -1211,3 +1211,59 @@ CREATE INDEX IF NOT EXISTS idx_integration_partner_scope ON integration_partners
 -- Phase 78 indexes
 CREATE INDEX IF NOT EXISTS idx_webhook_delivery_retry ON webhook_deliveries(status,next_attempt_at,attempts);
 CREATE INDEX IF NOT EXISTS idx_webhook_delivery_dead ON webhook_deliveries(dead_lettered_at);
+
+
+-- Phase 80: Explainable AI Copilot & ERP Intelligence
+CREATE TABLE IF NOT EXISTS ai_insights(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category VARCHAR(40) NOT NULL,
+    severity VARCHAR(20) NOT NULL DEFAULT 'INFO',
+    title VARCHAR(300) NOT NULL,
+    recommendation VARCHAR(1500) NOT NULL,
+    score NUMERIC NOT NULL DEFAULT 0,
+    resolved INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ai_insights_open ON ai_insights(resolved,score DESC,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ai_insights_category ON ai_insights(category,resolved);
+
+-- Phase 81: Advanced Financial Management
+CREATE TABLE IF NOT EXISTS fin_cost_centers(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code VARCHAR(40) NOT NULL UNIQUE,
+    title VARCHAR(180) NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS fin_receivables(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    party_name VARCHAR(180) NOT NULL,
+    reference VARCHAR(100),
+    due_date DATE NOT NULL,
+    amount NUMERIC NOT NULL DEFAULT 0,
+    status VARCHAR(30) NOT NULL DEFAULT 'OPEN',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS fin_payables(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    party_name VARCHAR(180) NOT NULL,
+    reference VARCHAR(100),
+    due_date DATE NOT NULL,
+    amount NUMERIC NOT NULL DEFAULT 0,
+    status VARCHAR(30) NOT NULL DEFAULT 'OPEN',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS fin_cash_transactions(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cash_account_id INTEGER NOT NULL,
+    txn_date DATE NOT NULL,
+    txn_type VARCHAR(30) NOT NULL,
+    amount NUMERIC NOT NULL DEFAULT 0,
+    description VARCHAR(500),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(cash_account_id) REFERENCES fin_cash_accounts(id)
+);
+CREATE INDEX IF NOT EXISTS idx_fin_period_status ON fin_fiscal_periods(status,start_date);
+CREATE INDEX IF NOT EXISTS idx_fin_ar_due ON fin_receivables(status,due_date);
+CREATE INDEX IF NOT EXISTS idx_fin_ap_due ON fin_payables(status,due_date);
+CREATE INDEX IF NOT EXISTS idx_fin_cash_txn ON fin_cash_transactions(cash_account_id,txn_date);

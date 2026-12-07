@@ -214,6 +214,17 @@ public final class Database {
             statement.execute("CREATE INDEX IF NOT EXISTS idx_scm_policy_item ON scm_reorder_policies(item_id,active)");
             statement.execute("CREATE INDEX IF NOT EXISTS idx_scm_plan_scope ON scm_supply_plans(company_id,branch_id,unit_id,status)");
             statement.execute("CREATE INDEX IF NOT EXISTS idx_scm_plan_line_plan ON scm_supply_plan_lines(plan_id,planned_qty DESC)");
+            // Phase 83: Advanced MRP & Production Planning
+            statement.execute("CREATE TABLE IF NOT EXISTS prod_work_centers(id INTEGER PRIMARY KEY AUTOINCREMENT,code VARCHAR(80) NOT NULL UNIQUE,name VARCHAR(180) NOT NULL,daily_minutes NUMERIC NOT NULL DEFAULT 480,active INTEGER NOT NULL DEFAULT 1,company_id INTEGER,branch_id INTEGER,unit_id INTEGER,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+            statement.execute("CREATE TABLE IF NOT EXISTS prod_schedules(id INTEGER PRIMARY KEY AUTOINCREMENT,work_order_id INTEGER NOT NULL,work_center_id INTEGER NOT NULL,operation VARCHAR(180) NOT NULL,start_date DATE NOT NULL,end_date DATE NOT NULL,minutes NUMERIC NOT NULL DEFAULT 0,status VARCHAR(30) NOT NULL DEFAULT 'PLANNED',company_id INTEGER,branch_id INTEGER,unit_id INTEGER,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(work_order_id) REFERENCES prod_work_orders(id),FOREIGN KEY(work_center_id) REFERENCES prod_work_centers(id))");
+            statement.execute("CREATE INDEX IF NOT EXISTS idx_prod_wc_active ON prod_work_centers(active,code)");
+            statement.execute("CREATE INDEX IF NOT EXISTS idx_prod_schedule_wc_date ON prod_schedules(work_center_id,start_date,status)");
+            statement.execute("CREATE INDEX IF NOT EXISTS idx_prod_schedule_wo ON prod_schedules(work_order_id,start_date)");
+            // Phase 84: Predictive Intelligence & Anomaly Detection
+            statement.execute("CREATE TABLE IF NOT EXISTS ai_forecasts(id INTEGER PRIMARY KEY AUTOINCREMENT,category VARCHAR(40) NOT NULL,metric VARCHAR(220) NOT NULL,period VARCHAR(40) NOT NULL,actual NUMERIC NOT NULL DEFAULT 0,predicted NUMERIC NOT NULL DEFAULT 0,lower_bound NUMERIC NOT NULL DEFAULT 0,upper_bound NUMERIC NOT NULL DEFAULT 0,confidence NUMERIC NOT NULL DEFAULT 0,method VARCHAR(80) NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+            statement.execute("CREATE TABLE IF NOT EXISTS ai_anomalies(id INTEGER PRIMARY KEY AUTOINCREMENT,category VARCHAR(40) NOT NULL,title VARCHAR(300) NOT NULL,detail VARCHAR(1600) NOT NULL,score NUMERIC NOT NULL DEFAULT 0,severity VARCHAR(20) NOT NULL DEFAULT 'MEDIUM',resolved INTEGER NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+            statement.execute("CREATE INDEX IF NOT EXISTS idx_ai_forecast_category ON ai_forecasts(category,period)");
+            statement.execute("CREATE INDEX IF NOT EXISTS idx_ai_anomaly_open ON ai_anomalies(resolved,score DESC,created_at DESC)");
             // Finish the schema after all compatibility migrations are in place.
             // This prevents CREATE INDEX statements from failing on legacy tables.
             for (String query : schemaStatements) {
@@ -283,7 +294,7 @@ public final class Database {
                 "inv_warehouses","inv_items","inv_stock_movements","inv_stock_balances",
                 "proc_suppliers","proc_purchase_orders","proc_purchase_order_lines","proc_goods_receipts","proc_purchase_requests","proc_supplier_quotes",
                 "sales_customers","sales_orders","sales_order_lines","sales_invoices",
-                "prod_boms","prod_bom_lines","prod_routings","prod_work_orders","prod_material_reservations","prod_transactions","prod_scrap","prod_cost_sheets","prod_cost_postings","prod_cost_standards","prod_cost_components",
+                "prod_boms","prod_bom_lines","prod_routings","prod_work_orders","prod_material_reservations","prod_transactions","prod_scrap","prod_cost_sheets","prod_cost_postings","prod_cost_standards","prod_cost_components","prod_work_centers","prod_schedules",
                 "hr_employees","hr_attendance","hr_leave_requests","hr_payroll",
                 "crm_contacts","crm_leads","crm_opportunities","crm_activities",
                 "maintenance_assets","maintenance_work_orders","maintenance_schedules","maintenance_downtime","maintenance_part_usage","maintenance_cost_postings","maintenance_asset_fixed_links",
@@ -322,7 +333,7 @@ public final class Database {
                 {"project_tasks","project_id","projects"}, {"project_financials","project_id","projects"}, {"project_milestones","project_id","projects"}, {"project_expenses","project_id","projects"}, {"project_contracts","project_id","projects"},
                 {"wf_actions","request_id","wf_requests"},
                 {"doc_versions","document_id","doc_documents"},
-                {"prod_bom_lines","bom_id","prod_boms"}, {"prod_routings","bom_id","prod_boms"}, {"prod_work_orders","bom_id","prod_boms"},
+                {"prod_schedules","work_order_id","prod_work_orders"}, {"prod_bom_lines","bom_id","prod_boms"}, {"prod_routings","bom_id","prod_boms"}, {"prod_work_orders","bom_id","prod_boms"},
                 {"prod_material_reservations","work_order_id","prod_work_orders"}, {"prod_transactions","work_order_id","prod_work_orders"}, {"prod_scrap","work_order_id","prod_work_orders"},
                 {"prod_cost_sheets","work_order_id","prod_work_orders"}, {"prod_cost_postings","work_order_id","prod_work_orders"}, {"prod_cost_components","work_order_id","prod_work_orders"}, {"prod_cost_standards","bom_id","prod_boms"}
             };

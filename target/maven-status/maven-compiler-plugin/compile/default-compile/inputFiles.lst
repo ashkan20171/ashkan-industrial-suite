@@ -1,4 +1,5 @@
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\ai\AiCopilotRepository.java
+E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\ai\PredictiveIntelligenceRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\api\ApiGateway.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\api\ApiKeyRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\AshkanIndustrialApp.java
@@ -30,6 +31,7 @@ E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\persis
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\persistence\TransactionService.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\procurement\ProcurementRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\production\AdvancedCostRepository.java
+E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\production\AdvancedProductionPlanningRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\production\ProductionCostRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\production\ProductionRepository.java
 E:\project\java\AshkanIndustrialSuite\src\main\java\com\ashkan\industrial\projects\ProjectRepository.java

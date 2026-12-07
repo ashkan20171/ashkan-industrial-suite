@@ -191,3 +191,11 @@ The architecture is intentionally provider-neutral so a future enterprise deploy
 ## Phase 82 — Advanced Financial Management
 
 Version `2.52.0` expands the accounting foundation with fiscal period control, period closing, cash & bank management, Accounts Receivable, Accounts Payable, cost centers and an extensible financial operations workspace. The ERP now has a stronger financial backbone alongside inventory, procurement, sales, manufacturing/MRP, HR, CRM, quality, maintenance, projects, security, integrations and the local AI Copilot.
+
+## Phase 83 — Advanced MRP & Production Planning
+
+Version `2.53.0` adds multi-level BOM explosion, material shortage analysis, work-center capacity planning, routing-based production scheduling and production schedule monitoring.
+
+## Phase 84 — AI Forecasting & Predictive Intelligence (v2.54.0)
+
+Added a local and explainable predictive layer covering sales, inventory, production backlog and open AR/AP pressure, plus anomaly detection and resolution workflow. The new **AI Forecasting & Predictive Intelligence** center exposes forecasts, prediction ranges, confidence scores, model method and detected anomalies without requiring an external AI service.

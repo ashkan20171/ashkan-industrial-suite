@@ -24,6 +24,7 @@ com\ashkan\industrial\security\IdentityRepository$Scope.class
 com\ashkan\industrial\security\SecurityPolicy.class
 com\ashkan\industrial\sales\SalesRepository$OrderLine.class
 com\ashkan\industrial\quality\QualityRepository$Inspection.class
+com\ashkan\industrial\ai\PredictiveIntelligenceRepository.class
 com\ashkan\industrial\AshkanIndustrialApp$7.class
 com\ashkan\industrial\notifications\NotificationRepository$Notification.class
 com\ashkan\industrial\ui\ThemeManager.class
@@ -56,6 +57,7 @@ com\ashkan\industrial\security\AuthenticationService$UserRow.class
 com\ashkan\industrial\finance\FinanceAdvancedRepository.class
 com\ashkan\industrial\backup\BackupRepository.class
 com\ashkan\industrial\assets\AssetRepository$Depreciation.class
+com\ashkan\industrial\ai\PredictiveIntelligenceRepository$Forecast.class
 com\ashkan\industrial\AshkanIndustrialApp$2.class
 com\ashkan\industrial\event\DomainEventBus.class
 com\ashkan\industrial\settings\SettingsRepository.class
@@ -122,6 +124,7 @@ com\ashkan\industrial\AshkanIndustrialApp$14.class
 com\ashkan\industrial\production\ProductionRepository$Bom.class
 com\ashkan\industrial\workflow\WorkflowRepository$Request.class
 com\ashkan\industrial\event\DomainEvent.class
+com\ashkan\industrial\production\AdvancedProductionPlanningRepository$Schedule.class
 com\ashkan\industrial\inventory\InventoryRepository.class
 com\ashkan\industrial\maintenance\MaintenanceRepository$WorkOrder.class
 com\ashkan\industrial\webhook\SecretVault.class
@@ -135,8 +138,10 @@ com\ashkan\industrial\webhook\WebhookRepository$DeliveryPayload.class
 com\ashkan\industrial\hr\HrRepository$Employee.class
 com\ashkan\industrial\settings\MdmRepository$MasterDef.class
 com\ashkan\industrial\AshkanIndustrialApp$27.class
+com\ashkan\industrial\production\AdvancedProductionPlanningRepository.class
 com\ashkan\industrial\search\GlobalSearchRepository.class
 com\ashkan\industrial\AshkanIndustrialApp$4.class
+com\ashkan\industrial\production\AdvancedProductionPlanningRepository$Requirement.class
 com\ashkan\industrial\webhook\SecretVault$Ciphertext.class
 com\ashkan\industrial\production\ProductionRepository$WorkOrder.class
 com\ashkan\industrial\procurement\ProcurementRepository.class
@@ -147,6 +152,7 @@ com\ashkan\industrial\reports\ReportRepository.class
 com\ashkan\industrial\production\ProductionRepository.class
 com\ashkan\industrial\crm\CrmRepository$Contact.class
 com\ashkan\industrial\procurement\ProcurementRepository$OrderLine.class
+com\ashkan\industrial\ai\PredictiveIntelligenceRepository$Anomaly.class
 com\ashkan\industrial\backup\BackupRepository$BackupInfo.class
 com\ashkan\industrial\projects\ProjectRepository$Expense.class
 com\ashkan\industrial\quality\QualityRepository.class
@@ -194,12 +200,14 @@ com\ashkan\industrial\procurement\ProcurementRepository$PurchaseRequest.class
 com\ashkan\industrial\reports\ReportRepository$Row.class
 com\ashkan\industrial\security\AuthenticationService$AuthenticatedUser.class
 com\ashkan\industrial\api\ApiGateway$Window.class
+com\ashkan\industrial\production\AdvancedProductionPlanningRepository$WorkCenter.class
 com\ashkan\industrial\AshkanIndustrialApp$15.class
 com\ashkan\industrial\production\ProductionCostRepository$CostSheet.class
 com\ashkan\industrial\AshkanIndustrialApp$12.class
 com\ashkan\industrial\hr\HrRepository$Payroll.class
 com\ashkan\industrial\workflow\WorkflowRepository$Step.class
 com\ashkan\industrial\maintenance\MaintenanceIntegrationRepository$CostSummary.class
+com\ashkan\industrial\production\AdvancedProductionPlanningRepository$Capacity.class
 com\ashkan\industrial\AshkanIndustrialApp$5.class
 com\ashkan\industrial\finance\FinanceAdvancedRepository$Period.class
 com\ashkan\industrial\inventory\InventoryAdvancedRepository$Valuation.class

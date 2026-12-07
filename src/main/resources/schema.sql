@@ -1267,3 +1267,59 @@ CREATE INDEX IF NOT EXISTS idx_fin_period_status ON fin_fiscal_periods(status,st
 CREATE INDEX IF NOT EXISTS idx_fin_ar_due ON fin_receivables(status,due_date);
 CREATE INDEX IF NOT EXISTS idx_fin_ap_due ON fin_payables(status,due_date);
 CREATE INDEX IF NOT EXISTS idx_fin_cash_txn ON fin_cash_transactions(cash_account_id,txn_date);
+
+-- Phase 83: Advanced MRP & Production Planning
+CREATE TABLE IF NOT EXISTS prod_work_centers(
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ code VARCHAR(80) NOT NULL UNIQUE,
+ name VARCHAR(180) NOT NULL,
+ daily_minutes NUMERIC NOT NULL DEFAULT 480,
+ active INTEGER NOT NULL DEFAULT 1,
+ company_id INTEGER, branch_id INTEGER, unit_id INTEGER,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS prod_schedules(
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ work_order_id INTEGER NOT NULL,
+ work_center_id INTEGER NOT NULL,
+ operation VARCHAR(180) NOT NULL,
+ start_date DATE NOT NULL,
+ end_date DATE NOT NULL,
+ minutes NUMERIC NOT NULL DEFAULT 0,
+ status VARCHAR(30) NOT NULL DEFAULT 'PLANNED',
+ company_id INTEGER, branch_id INTEGER, unit_id INTEGER,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(work_order_id) REFERENCES prod_work_orders(id),
+ FOREIGN KEY(work_center_id) REFERENCES prod_work_centers(id)
+);
+CREATE INDEX IF NOT EXISTS idx_prod_wc_active ON prod_work_centers(active,code);
+CREATE INDEX IF NOT EXISTS idx_prod_schedule_wc_date ON prod_schedules(work_center_id,start_date,status);
+CREATE INDEX IF NOT EXISTS idx_prod_schedule_wo ON prod_schedules(work_order_id,start_date);
+
+
+-- Phase 84: Predictive Intelligence & Anomaly Detection
+CREATE TABLE IF NOT EXISTS ai_forecasts(
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ category VARCHAR(40) NOT NULL,
+ metric VARCHAR(220) NOT NULL,
+ period VARCHAR(40) NOT NULL,
+ actual NUMERIC NOT NULL DEFAULT 0,
+ predicted NUMERIC NOT NULL DEFAULT 0,
+ lower_bound NUMERIC NOT NULL DEFAULT 0,
+ upper_bound NUMERIC NOT NULL DEFAULT 0,
+ confidence NUMERIC NOT NULL DEFAULT 0,
+ method VARCHAR(80) NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS ai_anomalies(
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ category VARCHAR(40) NOT NULL,
+ title VARCHAR(300) NOT NULL,
+ detail VARCHAR(1600) NOT NULL,
+ score NUMERIC NOT NULL DEFAULT 0,
+ severity VARCHAR(20) NOT NULL DEFAULT 'MEDIUM',
+ resolved INTEGER NOT NULL DEFAULT 0,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ai_forecast_category ON ai_forecasts(category,period);
+CREATE INDEX IF NOT EXISTS idx_ai_anomaly_open ON ai_anomalies(resolved,score DESC,created_at DESC);

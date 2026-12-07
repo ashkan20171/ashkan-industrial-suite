@@ -44,6 +44,9 @@ public final class IdentityRepository {
                 insertPermission(c, "SALES_MANAGE", "ثبت و مدیریت عملیات فروش");
                 insertPermission(c, "PRODUCTION_VIEW", "مشاهده تولید و MRP");
                 insertPermission(c, "PRODUCTION_MANAGE", "مدیریت تولید و MRP");
+                insertPermission(c, "PRODUCTION_CAPACITY_VIEW", "مشاهده ظرفیت مراکز کاری");
+                insertPermission(c, "PRODUCTION_CAPACITY_MANAGE", "مدیریت ظرفیت و برنامه تولید");
+                insertPermission(c, "PRODUCTION_MRP_RUN", "اجرای MRP چندسطحی");
                 insertPermission(c, "HR_VIEW", "مشاهده منابع انسانی");
                 insertPermission(c, "HR_MANAGE", "مدیریت منابع انسانی و حقوق");
                 insertPermission(c, "CRM_VIEW", "مشاهده CRM");
@@ -90,6 +93,11 @@ public final class IdentityRepository {
                 insertPermission(c, "AI_VIEW", "مشاهده AI Copilot و تحلیل‌های هوشمند");
                 insertPermission(c, "AI_ANALYZE", "اجرای تحلیل و تشخیص ناهنجاری‌های ERP");
                 insertPermission(c, "AI_MANAGE", "مدیریت یافته‌ها و پیشنهادهای AI");
+                insertPermission(c, "AI_FORECAST_VIEW", "مشاهده پیش‌بینی‌های AI");
+                insertPermission(c, "AI_FORECAST_RUN", "اجرای پیش‌بینی و تشخیص ناهنجاری AI");
+                insertPermission(c, "AI_ANOMALY_VIEW", "مشاهده ناهنجاری‌های هوشمند");
+                insertPermission(c, "AI_PREDICTIVE_MANAGE", "مدیریت ناهنجاری‌های پیش‌بینی‌شده");
+
                 insertPermission(c, "FINANCE_PERIOD_MANAGE", "مدیریت دوره‌های مالی");
                 insertPermission(c, "FINANCE_ARAP_MANAGE", "مدیریت دریافتنی و پرداختنی");
                 insertPermission(c, "FINANCE_CASH_MANAGE", "مدیریت نقد و بانک");
